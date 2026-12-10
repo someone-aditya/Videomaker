@@ -1,0 +1,6 @@
+{
+  "name": "videomaker",
+  "description": "Prompt-to-video AI production studio for long-form videos, Shorts, animated and stickman stories, AI voiceovers, custom avatars, multi-episode series planning, automated scheduling, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

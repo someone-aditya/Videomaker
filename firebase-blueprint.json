@@ -1,0 +1,381 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Creator account profile stored per authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public creator name",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile avatar URL",
+          "maxLength": 1024
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "A generated AI video project with storyboard scenes, voice settings, and social copy.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "style": {
+          "type": "string",
+          "enum": ["3d", "animated", "realistic", "stickman", "motion"]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1"]
+        },
+        "resolution": {
+          "type": "string",
+          "enum": ["720p", "1080p", "4k"]
+        },
+        "durationSec": {
+          "type": "integer"
+        },
+        "voiceEnabled": {
+          "type": "boolean"
+        },
+        "voiceName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "voiceStyle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "avatarId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "seriesId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "episodeNumber": {
+          "type": "integer"
+        },
+        "scenes": {
+          "type": "array",
+          "description": "Bounded storyboard scenes (max 30)"
+        },
+        "socialCopy": {
+          "type": "object",
+          "description": "Title, description, and hashtags for social sharing"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "rendered", "scheduled", "published"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "prompt",
+        "style",
+        "aspectRatio",
+        "resolution",
+        "durationSec",
+        "voiceEnabled",
+        "scenes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomAvatar": {
+      "title": "CustomAvatar",
+      "description": "Custom presenter avatar generated and saved by a creator.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "style": {
+          "type": "string",
+          "enum": ["studio", "animated", "stickman", "editorial"]
+        },
+        "voiceName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "appearance": {
+          "type": "object",
+          "description": "Parametric appearance configuration"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "role",
+        "style",
+        "voiceName",
+        "appearance",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoSeries": {
+      "title": "VideoSeries",
+      "description": "Multi-episode AI video series blueprint for YouTube, TikTok, and Instagram.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "premise": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "style": {
+          "type": "string",
+          "enum": ["3d", "animated", "realistic", "stickman", "motion"]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1"]
+        },
+        "cadence": {
+          "type": "string",
+          "enum": ["daily", "3x_week", "weekly"]
+        },
+        "targetPlatforms": {
+          "type": "array",
+          "description": "Bounded list of target social platforms (max 5)"
+        },
+        "episodes": {
+          "type": "array",
+          "description": "Bounded list of episode outlines (max 20)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["planning", "active", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "premise",
+        "style",
+        "aspectRatio",
+        "cadence",
+        "targetPlatforms",
+        "episodes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduledPost": {
+      "title": "ScheduledPost",
+      "description": "Automated social publishing slot with performance metrics.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "videoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "videoTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["youtube", "tiktok", "instagram"]
+        },
+        "format": {
+          "type": "string",
+          "enum": ["short", "long"]
+        },
+        "scheduledFor": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "cadence": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "published", "paused"]
+        },
+        "metrics": {
+          "type": "object",
+          "description": "Performance analytics snapshot for this scheduled post"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "videoId",
+        "videoTitle",
+        "platform",
+        "format",
+        "scheduledFor",
+        "status",
+        "metrics",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Creator account profile document owned by userId."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Saved video projects created in the videomaker studio."
+    },
+    "/avatars/{avatarId}": {
+      "schema": { "$ref": "#/entities/CustomAvatar" },
+      "description": "Custom presenter avatars generated by the creator."
+    },
+    "/series/{seriesId}": {
+      "schema": { "$ref": "#/entities/VideoSeries" },
+      "description": "Multi-episode AI video series blueprints."
+    },
+    "/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ScheduledPost" },
+      "description": "Automated publishing schedule entries and analytics."
+    }
+  }
+}

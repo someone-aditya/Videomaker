@@ -1,0 +1,277 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideoProject(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'prompt', 'style', 'aspectRatio',
+          'resolution', 'durationSec', 'voiceEnabled', 'scenes', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'prompt', 'style', 'aspectRatio',
+          'resolution', 'durationSec', 'voiceEnabled', 'voiceName', 'voiceStyle',
+          'avatarId', 'seriesId', 'episodeNumber', 'scenes', 'socialCopy',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000
+        && data.style in ['3d', 'animated', 'realistic', 'stickman', 'motion']
+        && data.aspectRatio in ['16:9', '9:16', '1:1']
+        && data.resolution in ['720p', '1080p', '4k']
+        && data.durationSec is int && data.durationSec >= 5 && data.durationSec <= 600
+        && data.voiceEnabled is bool
+        && (!('voiceName' in data) || (data.voiceName is string && data.voiceName.size() <= 40))
+        && (!('voiceStyle' in data) || (data.voiceStyle is string && data.voiceStyle.size() <= 120))
+        && (!('avatarId' in data) || (data.avatarId is string && data.avatarId.size() <= 128))
+        && (!('seriesId' in data) || (data.seriesId is string && data.seriesId.size() <= 128))
+        && (!('episodeNumber' in data) || (data.episodeNumber is int && data.episodeNumber >= 1 && data.episodeNumber <= 100))
+        && data.scenes is list && data.scenes.size() >= 1 && data.scenes.size() <= 30 && data.scenes[0] is map
+        && (!('socialCopy' in data) || data.socialCopy is map)
+        && data.status in ['draft', 'rendered', 'scheduled', 'published']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomAvatar(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'role', 'style', 'voiceName',
+          'appearance', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'role', 'style', 'voiceName',
+          'bio', 'appearance', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 100
+        && data.style in ['studio', 'animated', 'stickman', 'editorial']
+        && data.voiceName is string && data.voiceName.size() >= 1 && data.voiceName.size() <= 40
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 400))
+        && data.appearance is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideoSeries(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'premise', 'style', 'aspectRatio',
+          'cadence', 'targetPlatforms', 'episodes', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'premise', 'style', 'aspectRatio',
+          'cadence', 'targetPlatforms', 'episodes', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.premise is string && data.premise.size() >= 1 && data.premise.size() <= 1500
+        && data.style in ['3d', 'animated', 'realistic', 'stickman', 'motion']
+        && data.aspectRatio in ['16:9', '9:16', '1:1']
+        && data.cadence in ['daily', '3x_week', 'weekly']
+        && data.targetPlatforms is list && data.targetPlatforms.size() >= 1 && data.targetPlatforms.size() <= 5 && data.targetPlatforms[0] is string
+        && data.episodes is list && data.episodes.size() >= 1 && data.episodes.size() <= 20 && data.episodes[0] is map
+        && data.status in ['planning', 'active', 'completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScheduledPost(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'videoId', 'videoTitle', 'platform',
+          'format', 'scheduledFor', 'status', 'metrics',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'videoId', 'videoTitle', 'platform',
+          'format', 'scheduledFor', 'cadence', 'caption', 'status', 'metrics',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.videoId)
+        && data.videoTitle is string && data.videoTitle.size() >= 1 && data.videoTitle.size() <= 180
+        && data.platform in ['youtube', 'tiktok', 'instagram']
+        && data.format in ['short', 'long']
+        && data.scheduledFor is string && data.scheduledFor.size() >= 1 && data.scheduledFor.size() <= 64
+        && (!('cadence' in data) || (data.cadence is string && data.cadence.size() <= 40))
+        && (!('caption' in data) || (data.caption is string && data.caption.size() <= 1000))
+        && data.status in ['scheduled', 'published', 'paused']
+        && data.metrics is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /videos/{videoId} {
+      allow get: if isSignedIn() && isValidId(videoId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(videoId)
+        && isValidVideoProject(incoming())
+        && incoming().id == videoId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(videoId)
+        && existing().ownerId == request.auth.uid
+        && isValidVideoProject(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'prompt', 'style', 'aspectRatio', 'resolution',
+            'durationSec', 'voiceEnabled', 'voiceName', 'voiceStyle',
+            'avatarId', 'scenes', 'socialCopy', 'status', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(videoId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /avatars/{avatarId} {
+      allow get: if isSignedIn() && isValidId(avatarId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(avatarId)
+        && isValidCustomAvatar(incoming())
+        && incoming().id == avatarId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(avatarId)
+        && existing().ownerId == request.auth.uid
+        && isValidCustomAvatar(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'role', 'style', 'voiceName', 'bio', 'appearance', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(avatarId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /series/{seriesId} {
+      allow get: if isSignedIn() && isValidId(seriesId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(seriesId)
+        && isValidVideoSeries(incoming())
+        && incoming().id == seriesId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(seriesId)
+        && existing().ownerId == request.auth.uid
+        && isValidVideoSeries(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'premise', 'style', 'aspectRatio', 'cadence',
+          'targetPlatforms', 'episodes', 'status', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(seriesId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /schedules/{scheduleId} {
+      allow get: if isSignedIn() && isValidId(scheduleId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(scheduleId)
+        && isValidScheduledPost(incoming())
+        && incoming().id == scheduleId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(scheduleId)
+        && existing().ownerId == request.auth.uid
+        && isValidScheduledPost(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().videoId == existing().videoId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'scheduledFor', 'cadence', 'caption', 'status', 'metrics', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(scheduleId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}
